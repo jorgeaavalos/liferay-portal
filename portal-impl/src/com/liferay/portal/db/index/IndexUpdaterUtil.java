@@ -250,22 +250,19 @@ public class IndexUpdaterUtil {
 	}
 
 	private static String _getDuplicateValuesDescription(
-		String[] columnNames, List<String[]> duplicateColumnValuesList) {
+		List<String[]> duplicateColumnValuesList) {
 
 		if (duplicateColumnValuesList.isEmpty()) {
 			return StringPool.BLANK;
 		}
 
-		String groups = " groups";
-
 		if (duplicateColumnValuesList.size() == 1) {
-			groups = " group";
+			return " because it has 1 group of duplicate values";
 		}
 
 		return StringBundler.concat(
-			" because columns ",
-			StringUtil.merge(columnNames, StringPool.COMMA_AND_SPACE), " have ",
-			duplicateColumnValuesList.size(), groups, " of duplicate values");
+			" because it has ", duplicateColumnValuesList.size(),
+			" groups of duplicate values");
 	}
 
 	private static Map<String, String> _getTableIndexesSQLMap(
@@ -353,9 +350,11 @@ public class IndexUpdaterUtil {
 				_log.error(
 					StringBundler.concat(
 						"Unable to create unique index ", indexName,
-						" on table ", tableName,
+						" on table ", tableName, " for columns ",
+						StringUtil.merge(
+							columnNames, StringPool.COMMA_AND_SPACE),
 						_getDuplicateValuesDescription(
-							columnNames, duplicateColumnValuesList)));
+							duplicateColumnValuesList)));
 			}
 			catch (Exception exception) {
 				_log.error(
