@@ -261,6 +261,47 @@ public class IndexUpdaterUtilTest {
 	}
 
 	@Test
+	public void testUpdateIndexMissingColumn() throws Exception {
+		_createTestTable(true);
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				IndexUpdaterUtil.class.getName(), LoggerTestUtil.ERROR)) {
+
+			_updateIndexes(
+				StringBundler.concat(
+					"create unique index IX_TestTable on TestTable (column3, ",
+					"column5)\ncreate index IX_TestTable2 on TestTable ",
+					"(column5)"));
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			for (LogEntry logEntry : logEntries) {
+				String message = logEntry.getMessage();
+
+				if (StringUtil.startsWith(
+						message, "Unable to update database indexes")) {
+
+					continue;
+				}
+
+				Assert.assertEquals(
+					"Unable to create unique index IX_TestTable on table " +
+						"TestTable",
+					message);
+				Assert.assertNotNull(logEntry.getThrowable());
+			}
+
+			Assert.assertEquals(
+				logEntries.toString(),
+				_companyLocalService.getCompaniesCount() * 2,
+				logEntries.size());
+		}
+		finally {
+			_dropTestTable();
+		}
+	}
+
+	@Test
 	public void testUpdateIndexNoPrimaryKey() throws Exception {
 		_createTestTable(false);
 
