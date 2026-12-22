@@ -83,11 +83,14 @@ public class MBDataCleanupPreupgradeProcessTest
 
 	@After
 	public void tearDown() throws Exception {
-		if (_group != null) {
-			GroupTestUtil.deleteGroupAndSystemEvent(_group);
+		try {
+			if (_group != null) {
+				GroupTestUtil.deleteGroupAndSystemEvent(_group);
+			}
 		}
-
-		_classNamesSavepointSafeCloseable.close();
+		finally {
+			_classNamesSavepointSafeCloseable.close();
+		}
 	}
 
 	@Test
