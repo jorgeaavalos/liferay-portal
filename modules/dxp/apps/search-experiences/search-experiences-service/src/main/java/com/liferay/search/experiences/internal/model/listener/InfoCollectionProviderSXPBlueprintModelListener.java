@@ -83,9 +83,13 @@ import org.osgi.service.component.annotations.Reference;
  * @author Shuyang Zhou
  * @author Joshua Cords
  */
-@Component(enabled = false, service = ModelListener.class)
+@Component(
+	enabled = false,
+	service = {ModelListener.class, PortalInstanceLifecycleListener.class}
+)
 public class InfoCollectionProviderSXPBlueprintModelListener
-	extends BaseModelListener<SXPBlueprint> {
+	extends BaseModelListener<SXPBlueprint>
+	implements EveryNodeEveryStartup, PortalInstanceLifecycleListener {
 
 	@Override
 	public void onAfterCreate(SXPBlueprint sxpBlueprint) {
@@ -147,22 +151,46 @@ public class InfoCollectionProviderSXPBlueprintModelListener
 		onAfterCreate(newSXPBlueprint);
 	}
 
+	@Override
+	public void portalInstancePreregistered(Company company) throws Exception {
+		if (!PropsValues.DATABASE_PARTITION_ENABLED ||
+			!PortalInstances.isCompanyInCopyProcess() ||
+			(company.getCompanyId() ==
+				PortalInstancePool.getDefaultCompanyId())) {
+
+			return;
+		}
+
+		_replaceInfoCollectionProviderKeys(
+			_currentConnection.getConnection(
+				InfrastructureUtil.getDataSource()),
+			PortalInstances.getCopyInProcessCompanyId(),
+			company.getCompanyId());
+	}
+
+	@Override
+	public void portalInstanceRegistered(Company company) {
+		for (SXPBlueprint sxpBlueprint :
+				_sxpBlueprintLocalService.getSXPBlueprints(
+					company.getCompanyId())) {
+
+			onAfterCreate(sxpBlueprint);
+		}
+	}
+
+	@Override
+	public void portalInstanceUnregistered(Company company) {
+		_unregisterServiceRegistrations(company.getCompanyId());
+	}
+
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_bundleContext = bundleContext;
-
-		_portalInstanceLifecycleListenerServiceRegistration =
-			bundleContext.registerService(
-				PortalInstanceLifecycleListener.class,
-				new InfoCollectionProviderPortalInstanceLifecycleListener(),
-				null);
 	}
 
 	@Deactivate
 	protected void deactivate() {
 		_deactivated = true;
-
-		_portalInstanceLifecycleListenerServiceRegistration.unregister();
 
 		_serviceRegistrations.keySet(
 		).forEach(
@@ -392,9 +420,6 @@ public class InfoCollectionProviderSXPBlueprintModelListener
 	@Reference
 	private ObjectEntryLocalService _objectEntryLocalService;
 
-	private ServiceRegistration<PortalInstanceLifecycleListener>
-		_portalInstanceLifecycleListenerServiceRegistration;
-
 	@Reference
 	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
 
@@ -406,44 +431,5 @@ public class InfoCollectionProviderSXPBlueprintModelListener
 
 	@Reference
 	private SXPBlueprintLocalService _sxpBlueprintLocalService;
-
-	private class InfoCollectionProviderPortalInstanceLifecycleListener
-		implements EveryNodeEveryStartup, PortalInstanceLifecycleListener {
-
-		@Override
-		public void portalInstancePreregistered(Company company)
-			throws Exception {
-
-			if (!PropsValues.DATABASE_PARTITION_ENABLED ||
-				!PortalInstances.isCompanyInCopyProcess() ||
-				(company.getCompanyId() ==
-					PortalInstancePool.getDefaultCompanyId())) {
-
-				return;
-			}
-
-			_replaceInfoCollectionProviderKeys(
-				_currentConnection.getConnection(
-					InfrastructureUtil.getDataSource()),
-				PortalInstances.getCopyInProcessCompanyId(),
-				company.getCompanyId());
-		}
-
-		@Override
-		public void portalInstanceRegistered(Company company) {
-			for (SXPBlueprint sxpBlueprint :
-					_sxpBlueprintLocalService.getSXPBlueprints(
-						company.getCompanyId())) {
-
-				onAfterCreate(sxpBlueprint);
-			}
-		}
-
-		@Override
-		public void portalInstanceUnregistered(Company company) {
-			_unregisterServiceRegistrations(company.getCompanyId());
-		}
-
-	}
 
 }
