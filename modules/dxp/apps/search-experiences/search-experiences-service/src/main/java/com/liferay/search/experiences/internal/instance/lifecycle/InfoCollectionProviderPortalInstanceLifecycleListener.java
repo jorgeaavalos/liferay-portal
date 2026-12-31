@@ -13,6 +13,7 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateStructureRelTabl
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.dao.orm.common.SQLTransformer;
+import com.liferay.portal.instance.lifecycle.BasePortalInstanceLifecycleListener;
 import com.liferay.portal.instance.lifecycle.EveryNodeEveryStartup;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.dao.jdbc.CurrentConnection;
@@ -43,7 +44,8 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(enabled = false, service = PortalInstanceLifecycleListener.class)
 public class InfoCollectionProviderPortalInstanceLifecycleListener
-	implements EveryNodeEveryStartup, PortalInstanceLifecycleListener {
+	extends BasePortalInstanceLifecycleListener
+	implements EveryNodeEveryStartup {
 
 	@Override
 	public void portalInstancePreregistered(Company company) throws Exception {
