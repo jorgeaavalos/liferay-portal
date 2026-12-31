@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.search.experiences.internal.model.listener;
+package com.liferay.search.experiences.internal.instance.lifecycle;
 
 import com.liferay.asset.list.model.AssetListEntryUsageTable;
 import com.liferay.fragment.model.FragmentCompositionTable;
@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.util.PortalInstances;
 import com.liferay.search.experiences.internal.info.collection.provider.AssetEntrySXPBlueprintInfoCollectionProvider;
 import com.liferay.search.experiences.internal.info.collection.provider.SXPBlueprintInfoCollectionProvider;
+import com.liferay.search.experiences.internal.model.listener.InfoCollectionProviderSXPBlueprintModelListener;
 import com.liferay.search.experiences.model.SXPBlueprint;
 import com.liferay.search.experiences.service.SXPBlueprintLocalService;
 
@@ -93,13 +94,12 @@ public class InfoCollectionProviderPortalInstanceLifecycleListener
 
 		String assetEntryClassName =
 			AssetEntrySXPBlueprintInfoCollectionProvider.class.getName();
+		String sxpBlueprintClassName = SXPBlueprint.class.getName();
 
 		String assetEntryFromKey = SXPBlueprintInfoCollectionProvider.getKey(
 			assetEntryClassName, fromCompanyId, StringPool.BLANK);
 		String assetEntryToKey = SXPBlueprintInfoCollectionProvider.getKey(
 			assetEntryClassName, toCompanyId, StringPool.BLANK);
-
-		String sxpBlueprintClassName = SXPBlueprint.class.getName();
 
 		String sxpBlueprintFromKey = SXPBlueprintInfoCollectionProvider.getKey(
 			sxpBlueprintClassName, fromCompanyId, StringPool.BLANK);

@@ -124,6 +124,20 @@ public class InfoCollectionProviderSXPBlueprintModelListener
 		onAfterCreate(newSXPBlueprint);
 	}
 
+	public void unregisterServiceRegistrations(long companyId) {
+		Map<Long, ServiceRegistration<?>> serviceRegistrations =
+			_serviceRegistrations.remove(companyId);
+
+		if (MapUtil.isEmpty(serviceRegistrations)) {
+			return;
+		}
+
+		for (Long sxpBlueprintId : serviceRegistrations.keySet()) {
+			_unregisterServiceRegistration(
+				serviceRegistrations.remove(sxpBlueprintId));
+		}
+	}
+
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_bundleContext = bundleContext;
@@ -137,20 +151,6 @@ public class InfoCollectionProviderSXPBlueprintModelListener
 		).forEach(
 			this::unregisterServiceRegistrations
 		);
-	}
-
-	protected void unregisterServiceRegistrations(long companyId) {
-		Map<Long, ServiceRegistration<?>> serviceRegistrations =
-			_serviceRegistrations.remove(companyId);
-
-		if (MapUtil.isEmpty(serviceRegistrations)) {
-			return;
-		}
-
-		for (Long sxpBlueprintId : serviceRegistrations.keySet()) {
-			_unregisterServiceRegistration(
-				serviceRegistrations.remove(sxpBlueprintId));
-		}
 	}
 
 	private InfoCollectionProvider<?> _createInfoCollectionProvider(
