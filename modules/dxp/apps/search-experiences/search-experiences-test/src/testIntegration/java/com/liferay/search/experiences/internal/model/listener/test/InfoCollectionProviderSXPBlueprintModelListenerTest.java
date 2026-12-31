@@ -125,6 +125,8 @@ public class InfoCollectionProviderSXPBlueprintModelListenerTest {
 		Company company = _companyLocalService.getCompany(
 			_sxpBlueprint.getCompanyId());
 
+		_assertInfoCollectionProvider(_sxpBlueprint);
+
 		_portalInstanceLifecycleListener.portalInstanceUnregistered(company);
 
 		try {
