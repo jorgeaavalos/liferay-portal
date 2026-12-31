@@ -122,10 +122,10 @@ public class InfoCollectionProviderSXPBlueprintModelListenerTest {
 
 	@Test
 	public void testPortalInstanceRegistered() throws Exception {
+		_assertInfoCollectionProvider(_sxpBlueprint);
+
 		Company company = _companyLocalService.getCompany(
 			_sxpBlueprint.getCompanyId());
-
-		_assertInfoCollectionProvider(_sxpBlueprint);
 
 		_portalInstanceLifecycleListener.portalInstanceUnregistered(company);
 
